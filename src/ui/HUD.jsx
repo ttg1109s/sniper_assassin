@@ -1,44 +1,20 @@
 import { useRef } from 'react';
 import { useGameStore } from '../store/gameStore.js';
 export function HUD() {
-  const score = useGameStore((s) => s.score), remaining = useGameStore((s) => s.remaining);
-  const locked = useGameStore((s) => s.locked), scopeEnabled = useGameStore((s) => s.scopeEnabled);
-  const completed = useGameStore((s) => s.completed), resetGame = useGameStore((s) => s.resetGame);
-  const setLocked = useGameStore((s) => s.setLocked), setMove = useGameStore((s) => s.setMove);
-  const requestFire = useGameStore((s) => s.requestFire), toggleScope = useGameStore((s) => s.toggleScope);
-  const joystick = useRef(null);
-  const updateJoystick = (e) => {
-    const r = joystick.current?.getBoundingClientRect(); if (!r) return;
-    const radius = r.width * .34, dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-    const len = Math.max(1, Math.hypot(dx, dy)), scale = Math.min(1, radius / len);
-    setMove(dx * scale / radius, -dy * scale / radius);
-  };
-  return <section className="hud" aria-label="Giao diện trong game">
-    <div className="brand">SNIPER <span>ASSASSIN</span></div>
-    <div className="stats"><span>NHIỆM VỤ 01 · KHU ĐÔ THỊ</span><span>ĐIỂM: <b>{score}</b></span><span>MỤC TIÊU: <b>{remaining}</b></span></div>
-    <div className="hint desktop-hint">WASD di chuyển · Chuột ngắm · Click bắn · Q bật ống ngắm · ESC nhả chuột</div>
-    <div className="hint mobile-hint">Kéo bên phải để ngắm · Cần trái để di chuyển</div>
-    {!scopeEnabled && <div className="crosshair"><i /><b /></div>}
-    {scopeEnabled && <div className="scope"><div className="scope-ring" /><div className="scope-cross" /></div>}
-    {(!locked || completed) && <div className="message">
-      {completed ? <><strong>HOÀN THÀNH NHIỆM VỤ</strong><span>Điểm số: {score}</span><button onClick={resetGame}>CHƠI LẠI</button></> :
-      <><strong>SNIPER ASSASSIN</strong><span className="desktop-start-hint">NHẤN VÀO MÀN HÌNH ĐỂ BẮT ĐẦU</span><span className="mobile-start-hint">ĐIỀU KHIỂN CẢM ỨNG ĐÃ SẴN SÀNG</span><button className="start-button" onClick={() => {
-        const touchMode = window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-        if (touchMode) setLocked(true);
-        else document.querySelector('.game-shell canvas')?.requestPointerLock?.();
-      }}>BẮT ĐẦU</button></>}
-    </div>}
-    <div className="mobile-controls">
-      <div className="joystick" ref={joystick}
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); updateJoystick(e); }}
-        onPointerMove={(e) => { if (e.buttons) updateJoystick(e); }}
-        onPointerUp={() => setMove(0, 0)} onPointerCancel={() => setMove(0, 0)}>
-        <div className="joystick-knob" />
-      </div>
-      <div className="action-controls">
-        <button className="scope-button" onClick={toggleScope}>ỐNG NGẮM</button>
-        <button className="fire-button" onClick={requestFire}>BẮN</button>
-      </div>
-    </div>
-  </section>;
+ const score=useGameStore(s=>s.score),ammo=useGameStore(s=>s.ammo),reserve=useGameStore(s=>s.reserve),health=useGameStore(s=>s.health),alert=useGameStore(s=>s.alert),relays=useGameStore(s=>s.relays),kills=useGameStore(s=>s.kills),locked=useGameStore(s=>s.locked),scope=useGameStore(s=>s.scopeEnabled),reloading=useGameStore(s=>s.reloading),completed=useGameStore(s=>s.completed),failed=useGameStore(s=>s.failed);
+ const setLocked=useGameStore(s=>s.setLocked),setMove=useGameStore(s=>s.setMove),fire=useGameStore(s=>s.requestFire),toggleScope=useGameStore(s=>s.toggleScope),reload=useGameStore(s=>s.reload),reset=useGameStore(s=>s.resetGame);
+ const stick=useRef(null);
+ const updateStick=e=>{const r=stick.current?.getBoundingClientRect();if(!r)return;const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,radius=r.width*.32,len=Math.max(1,Math.hypot(dx,dy)),k=Math.min(1,radius/len);setMove(dx*k/radius,-dy*k/radius);};
+ const start=()=>{const touch=window.matchMedia?.('(pointer: coarse)').matches||navigator.maxTouchPoints>0;if(touch)setLocked(true);else document.querySelector('.game-shell canvas')?.requestPointerLock?.();};
+ return <section className="hud">
+  <header className="topbar"><div className="wordmark">SALTLINE <span>/ FABLE 5.2</span></div><div className="mission-tag">OPERATION · DEAD FREQUENCY <i>● LIVE</i></div><div className="score-tag">SCORE <b>{String(score).padStart(5,'0')}</b></div></header>
+  <aside className="objective-panel"><div className="eyebrow">PRIMARY OBJECTIVE</div><h2>CUT THE UPLINK</h2><p>Disable all three relay nodes before the port security network locks down.</p>{relays.map((r,i)=><div className="relay-row" key={r.id}><span className={r.disabled?'done':''}>{r.disabled?'✓':'0'+(i+1)}</span>{['NORTH UPLINK','CONTAINER YARD','CRANE CONTROL'][i]}<b>{r.disabled?'OFFLINE':'ACTIVE'}</b></div>)}</aside>
+  <aside className="status-panel"><div className="eyebrow">THREAT LEVEL</div><div className="alert-track"><i style={{width:alert+'%'}}/></div><div className="status-line"><span>{alert>65?'HOSTILES CLOSING':alert>15?'SIGNATURE DETECTED':'LOW VISIBILITY'}</span><b>{Math.round(alert)}%</b></div><div className="health-label">VITALS <b>{health}%</b></div><div className="health-track"><i style={{width:health+'%'}}/></div><div className="enemy-count">HOSTILES NEUTRALIZED <b>{kills}</b></div></aside>
+  <div className="weapon-panel"><div className="weapon-name">M40A5 <span>SUPPRESSED / 7.62 MM</span></div><div className="ammo"><b>{String(ammo).padStart(2,'0')}</b><span> / {String(reserve).padStart(2,'0')}</span></div><div className="weapon-actions"><span>{reloading?'RELOADING…':'R  RELOAD'}</span><span>{scope?'OPTIC ×4':'Q  OPTIC'}</span></div></div>
+  {!scope&&<div className="crosshair"><i/><b/></div>}
+  {scope&&<div className="scope-overlay"><div className="scope-glass"><div className="scope-hair horizontal"/><div className="scope-hair vertical"/><div className="scope-center">+</div><span className="scope-range">100M</span></div></div>}
+  <div className="bottom-hint desktop-hint">WASD MOVE <i>·</i> MOUSE AIM <i>·</i> LMB FIRE <i>·</i> Q OPTIC <i>·</i> R RELOAD <i>·</i> ESC RELEASE</div><div className="mobile-hint">KÉO MÀN HÌNH ĐỂ NGẮM · JOYSTICK ĐỂ DI CHUYỂN</div>
+  <div className="mobile-controls"><div className="joystick" ref={stick} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);updateStick(e);}} onPointerMove={e=>{if(e.buttons)updateStick(e);}} onPointerUp={()=>setMove(0,0)} onPointerCancel={()=>setMove(0,0)}><div className="joystick-knob"/></div><div className="touch-actions"><button onClick={toggleScope}>×4</button><button className="touch-fire" onClick={fire}>FIRE</button><button onClick={reload}>R</button></div></div>
+  {(!locked||completed||failed)&&<div className="mission-modal"><div className="modal-kicker">BLACKWATER PORT · 02:17 AM</div><h1>{completed?'UPLINK SEVERED':failed?'OPERATOR DOWN':'DEAD FREQUENCY'}</h1><p>{completed?'All relay nodes are offline. Exfiltration window is open.':failed?'Your vitals reached zero. The operation has failed.':'Rain is masking your approach. Locate the three relay nodes, avoid the patrols and take clean shots.'}</p><div className="modal-objectives"><span>01 / DISABLE 3 RELAYS</span><span>02 / AVOID GULL DRONES</span><span>03 / SURVIVE THE HOUNDS</span></div><button onClick={completed||failed?reset:start}>{completed||failed?'REDEPLOY':'DEPLOY INTO PORT'}</button><small>{completed||failed?'RESTART OPERATION':'DESKTOP: WASD + MOUSE · MOBILE: TOUCH CONTROLS'}</small></div>}
+ </section>;
 }
