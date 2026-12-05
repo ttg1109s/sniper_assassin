@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Environment } from '../scene/Environment.jsx';
 import { PlayerController } from '../player/PlayerController.jsx';
+import { WeaponView } from '../player/WeaponView.jsx';
 import { Relay } from '../objectives/Relay.jsx';
 import { Gull } from '../enemies/Gull.jsx';
 import { Hound } from '../enemies/Hound.jsx';
@@ -70,7 +71,7 @@ export function GameScene(){
   damageClock.current+=delta;
   if(nearest<5.5&&damageClock.current>2.5){useGameStore.getState().damagePlayer(5);damageClock.current=0;}
  });
- return <><color attach="background" args={['#10191e']}/><fog attach="fog" args={['#26343b',28,118]}/><Environment/><Rain/><PlayerController/>
+ return <><color attach="background" args={['#10191e']}/><fog attach="fog" args={['#26343b',28,118]}/><Environment/><Rain/><PlayerController/><WeaponView/>
   {RELAYS.map(r=><Relay key={r.id} {...r}/>)}
   <Gull id="gull-east" position={[18,10,-30]}/><Gull id="gull-north" position={[-19,12,-61]}/>
   <Hound id="hound-01" position={[-5,0,-42]}/><Hound id="hound-02" position={[19,0,-76]}/>
