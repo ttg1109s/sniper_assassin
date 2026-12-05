@@ -19,7 +19,7 @@ export function GameScene(){
  const cooldown=useRef(0),damageClock=useRef(0),jumpVelocity=useRef(0),jumpOffset=useRef(0),cutClock=useRef(0),nearbyRelay=useRef(null);
  const movement=useMemo(()=>({forward:new THREE.Vector3(),right:new THREE.Vector3(),up:new THREE.Vector3(0,1,0)}),[]);
  const threatVectors=useMemo(()=>THREATS.map(p=>new THREE.Vector3(...p)),[]);
- const locked=useGameStore(s=>s.locked),phase=useGameStore(s=>s.phase),aiming=useGameStore(s=>s.aiming),completed=useGameStore(s=>s.completed),failed=useGameStore(s=>s.failed),fireVersion=useGameStore(s=>s.fireVersion);
+ const jumpVersion=useGameStore(s=>s.jumpVersion),locked=useGameStore(s=>s.locked),phase=useGameStore(s=>s.phase),aiming=useGameStore(s=>s.aiming),completed=useGameStore(s=>s.completed),failed=useGameStore(s=>s.failed),fireVersion=useGameStore(s=>s.fireVersion);
  const setLocked=useGameStore(s=>s.setLocked),setAim=useGameStore(s=>s.setAim),spendRound=useGameStore(s=>s.spendRound),reload=useGameStore(s=>s.reload),disableRelay=useGameStore(s=>s.disableRelay),eliminateEnemy=useGameStore(s=>s.eliminateEnemy),registerHit=useGameStore(s=>s.registerHit);
  const shoot=()=>{if(cooldown.current>0||!spendRound())return;cooldown.current=.115;raycaster.current.setFromCamera(center,camera);raycaster.current.far=180;const meshes=[];scene.traverse(o=>{if(o.isMesh&&o.userData.damageable)meshes.push(o);});const hit=raycaster.current.intersectObjects(meshes,false)[0];if(!hit)return;if(hit.object.userData.kind==='enemy')eliminateEnemy(hit.object.userData.entityId);registerHit();};
  useEffect(()=>{
@@ -39,6 +39,7 @@ export function GameScene(){
   return()=>{canvas.removeEventListener('mousedown',onMouseDown);canvas.removeEventListener('mouseup',onMouseUp);canvas.removeEventListener('contextmenu',onContext);canvas.removeEventListener('pointerdown',onPointerDown);canvas.removeEventListener('pointermove',onPointerMove);canvas.removeEventListener('pointerup',onPointerUp);canvas.removeEventListener('pointercancel',onPointerUp);document.removeEventListener('pointerlockchange',onLock);document.removeEventListener('mousemove',onMouseMove);document.removeEventListener('keydown',onKeyDown);document.removeEventListener('keyup',onKeyUp);if(document.pointerLockElement===canvas)document.exitPointerLock?.();};
  },[camera,gl,scene,setLocked,setAim,reload,phase,completed,failed,locked]);
  useEffect(()=>{camera.fov=aiming?48:(useGameStore.getState().fov||76);camera.updateProjectionMatrix();},[camera,aiming]);
+ useEffect(()=>{if(jumpVersion>0)jumpVelocity.current=5.3;},[jumpVersion]);
  useEffect(()=>{if(fireVersion>0&&locked&&phase==='playing'&&!completed&&!failed)shoot();},[fireVersion]);
  useFrame((_,delta)=>{
   const dt=Math.min(delta,.05);cooldown.current=Math.max(0,cooldown.current-dt);
