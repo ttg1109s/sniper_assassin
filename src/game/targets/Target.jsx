@@ -17,7 +17,7 @@ export function Target({ id, position }) {
   return (
     <group ref={group} position={position}>
       <mesh position={[0, 0.95, 0]} castShadow userData={{ targetId: id, hitTarget: true }}>
-        <cylinderGeometry args={[0.43, 0.34, 1.25, 12]} />
+        <cylinderGeometry args={[0.34, 0.43, 1.25, 12]} />
         <meshStandardMaterial color="#9c5638" roughness={0.82} />
       </mesh>
       <mesh position={[0, 1.82, 0]} castShadow userData={{ targetId: id, hitTarget: true }}>
