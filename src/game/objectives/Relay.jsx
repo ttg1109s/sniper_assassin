@@ -7,6 +7,6 @@ export function Relay({id,name,position}){
   <mesh position={[0,.12,.37]}><boxGeometry args={[.38,.38,.04]}/><meshStandardMaterial color={disabled?'#36584b':'#ffb45e'} emissive={disabled?'#1b6d48':'#ff6a22'} emissiveIntensity={disabled?1.2:3}/></mesh>
   <mesh position={[0,.76,0]}><cylinderGeometry args={[.075,.075,.48,10]}/><meshStandardMaterial color="#7e8a87" metalness={.75}/></mesh>
   <mesh position={[0,1.18,0]}><boxGeometry args={[1.9,.22,.12]}/><meshStandardMaterial color="#171e21"/></mesh>
-  <pointLight position={[0,.3,.55]} color={disabled?'#3cbd82':'#ff7a38'} intensity={disabled?.6:3.2} distance={8}/>
+  <pointLight position={[0,.3,.55]} color={disabled?'#3cbd82':'#ff7a38'} intensity={disabled ? 0.6 : 3.2} distance={8}/>
  </group>;
 }
