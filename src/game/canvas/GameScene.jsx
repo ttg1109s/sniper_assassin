@@ -31,8 +31,8 @@ export function GameScene(){
   const onPointerDown=e=>{if(!touchMode||e.pointerType!=='touch'||!locked||phase!=='playing')return;touchPointer.current=e.pointerId;lastTouch.current={x:e.clientX,y:e.clientY};canvas.setPointerCapture?.(e.pointerId);};
   const onPointerMove=e=>{if(e.pointerId!==touchPointer.current)return;const dx=e.clientX-lastTouch.current.x,dy=e.clientY-lastTouch.current.y;lastTouch.current={x:e.clientX,y:e.clientY};camera.rotation.order='YXZ';camera.rotation.y-=dx*.0045;camera.rotation.x=clamp(camera.rotation.x-dy*.0045,-1.35,1.35);};
   const onPointerUp=e=>{if(e.pointerId===touchPointer.current)touchPointer.current=null;};
-  const onKeyDown=e=>{keys.current.add(e.code);if(e.code==='KeyR'&&!e.repeat)reload();if(e.code==='Escape'&&phase==='playing')useGameStore.getState().setPhase('paused');if(e.code==='ShiftLeft'||e.code==='ShiftRight')useGameStore.getState().setSprint(true);if(e.code==='KeyC')useGameStore.getState().setCrouch(true);if(e.code==='Space'&&!e.repeat&&jumpOffset.current<=.02)jumpVelocity.current=5.3;if(e.code==='KeyE'&&!e.repeat&&nearbyRelay.current){const relay=useGameStore.getState().relays.find(r=>r.id===nearbyRelay.current);if(relay&&!relay.disabled){cutClock.current=0;useGameStore.getState().setCutProgress(.001);}}};
-  const onKeyUp=e=>{keys.current.delete(e.code);if(e.code==='ShiftLeft'||e.code==='ShiftRight')useGameStore.getState().setSprint(false);if(e.code==='KeyC')useGameStore.getState().setCrouch(false);if(e.code==='KeyE'){cutClock.current=0;useGameStore.getState().setCutProgress(0);}};
+  const onKeyDown=e=>{keys.current.add(e.code);if(e.code==='KeyR'&&!e.repeat)reload();if(e.code==='Escape'&&phase==='playing')useGameStore.getState().setPhase('paused');if(e.code==='ShiftLeft'||e.code==='ShiftRight')useGameStore.getState().setSprint(true);if(e.code==='KeyC')useGameStore.getState().setCrouch(true);if(e.code==='Space'&&!e.repeat&&jumpOffset.current<=.02)jumpVelocity.current=5.3;if(e.code==='KeyE'&&!e.repeat&&nearbyRelay.current){const relay=useGameStore.getState().relays.find(r=>r.id===nearbyRelay.current);if(relay&&!relay.disabled){cutClock.current=0;useGameStore.getState().setCutting(true);useGameStore.getState().setCutProgress(.001);}}};
+  const onKeyUp=e=>{keys.current.delete(e.code);if(e.code==='ShiftLeft'||e.code==='ShiftRight')useGameStore.getState().setSprint(false);if(e.code==='KeyC')useGameStore.getState().setCrouch(false);if(e.code==='KeyE'){cutClock.current=0;useGameStore.getState().setCutting(false);useGameStore.getState().setCutProgress(0);}};
   const onContext=e=>e.preventDefault();
   canvas.addEventListener('mousedown',onMouseDown);canvas.addEventListener('mouseup',onMouseUp);canvas.addEventListener('contextmenu',onContext);canvas.addEventListener('pointerdown',onPointerDown);canvas.addEventListener('pointermove',onPointerMove);canvas.addEventListener('pointerup',onPointerUp);canvas.addEventListener('pointercancel',onPointerUp);
   document.addEventListener('pointerlockchange',onLock);document.addEventListener('mousemove',onMouseMove);document.addEventListener('keydown',onKeyDown);document.addEventListener('keyup',onKeyUp);
@@ -43,7 +43,7 @@ export function GameScene(){
  useFrame((_,delta)=>{
   const dt=Math.min(delta,.05);cooldown.current=Math.max(0,cooldown.current-dt);
   if(phase!=='playing'||completed||failed)return;
-  const state=useGameStore.getState(),{moveX,moveY,sprinting,crouching,relays}=state;
+  const state=useGameStore.getState(),{moveX,moveY,sprinting,crouching,relays,cutting}=state;
   camera.getWorldDirection(movement.forward);movement.forward.y=0;movement.forward.normalize();movement.right.crossVectors(movement.forward,movement.up).normalize();
   const forward=(keys.current.has('KeyW')?1:0)-(keys.current.has('KeyS')?1:0)+moveY;
   const strafe=(keys.current.has('KeyD')?1:0)-(keys.current.has('KeyA')?1:0)+moveX;
@@ -56,7 +56,7 @@ export function GameScene(){
   let closest=null,closestDistance=Infinity;
   for(const relay of RELAYS){if(relays.find(r=>r.id===relay.id)?.disabled)continue;const point=new THREE.Vector3(relay.position[0],1,relay.position[2]);const distance=camera.position.distanceTo(point);const facing=movement.forward.dot(point.sub(camera.position).normalize());if(distance<4.4&&facing>.25&&distance<closestDistance){closest=relay.id;closestDistance=distance;}}
   nearbyRelay.current=closest;state.setNearRelay(closest);
-  if(keys.current.has('KeyE')&&closest){cutClock.current+=dt;state.setCutProgress(cutClock.current/2.6);if(cutClock.current>=2.6){disableRelay(closest);cutClock.current=0;}}else if(!keys.current.has('KeyE')){cutClock.current=0;if(state.cutProgress>0)state.setCutProgress(0);}
+  if((keys.current.has('KeyE')||cutting)&&closest){cutClock.current+=dt;state.setCutProgress(cutClock.current/2.6);if(cutClock.current>=2.6){disableRelay(closest);cutClock.current=0;}}else if(!keys.current.has('KeyE')&&!cutting){cutClock.current=0;if(state.cutProgress>0)state.setCutProgress(0);}
   if(relays.every(r=>r.disabled)&&camera.position.z<-100&&Math.abs(camera.position.x)<13)useGameStore.getState().extract();
   const nearest=Math.min(...threatVectors.map(p=>camera.position.distanceTo(p))),alert=Math.round(clamp((34-nearest)/34*100,0,100));
   if(Math.abs(alert-state.alert)>2)state.setAlert(alert);
