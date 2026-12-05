@@ -1,26 +1,35 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #111; font-family: Arial, sans-serif; color: #fff; }
-.game-shell { position: relative; width: 100%; height: 100%; overflow: hidden; }
-.game-shell canvas { display: block; width: 100%; height: 100%; }
+.game-shell { position: relative; width: 100%; height: 100%; height: 100dvh; overflow: hidden; }
+.game-shell canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .hud { position: absolute; inset: 0; pointer-events: none; }
 .brand { position: absolute; top: 24px; left: 28px; font-size: 20px; font-weight: 900; letter-spacing: 4px; text-shadow: 0 2px 8px #000; }
 .brand span { color: #e6a84c; }
 .stats { position: absolute; top: 25px; right: 28px; display: flex; gap: 22px; font-size: 11px; letter-spacing: 1.5px; text-shadow: 0 2px 8px #000; }
-.stats b { color: #f1b95e; }
-.stats span { white-space: nowrap; }
+.stats b { color: #f1b95e; } .stats span { white-space: nowrap; }
 .hint { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 11px; letter-spacing: 1px; color: #e3e6e7; text-shadow: 0 2px 8px #000; white-space: nowrap; }
+.mobile-hint, .mobile-controls, .mobile-start-hint, .mobile-start { display: none; }
 .crosshair { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); }
 .crosshair i, .crosshair b { position: absolute; background: #fff; opacity: .9; }
-.crosshair i { width: 1px; height: 22px; left: 10px; }
-.crosshair b { height: 1px; width: 22px; top: 10px; }
+.crosshair i { width: 1px; height: 22px; left: 10px; } .crosshair b { height: 1px; width: 22px; top: 10px; }
 .scope { position: absolute; inset: 0; background: radial-gradient(circle, transparent 0 28%, rgba(0,0,0,.92) 29% 100%); }
 .scope-ring { position: absolute; width: min(72vw,72vh); height: min(72vw,72vh); border: 3px solid #171717; border-radius: 50%; left: 50%; top: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 0 2px #777; }
 .scope-cross { position: absolute; left: 50%; top: 50%; width: min(72vw,72vh); height: 1px; background: #222; transform: translate(-50%,-50%); }
 .scope-cross::after { content: ''; position: absolute; width: 1px; height: min(72vw,72vh); background: #222; left: 50%; top: 50%; transform: translate(-50%,-50%); }
-.message { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 280px; padding: 18px 22px; border: 1px solid #c89a52; background: rgba(10,15,18,.9); font-size: 12px; letter-spacing: 2px; text-align: center; pointer-events: none; }
-.message button { border: 1px solid #c89a52; background: #c89a52; color: #111820; padding: 10px 16px; font-weight: 800; letter-spacing: 1px; cursor: pointer; pointer-events: auto; }
-@media (max-width: 650px) {
-  .stats { top: 65px; left: 20px; right: auto; gap: 10px; flex-wrap: wrap; }
-  .brand { top: 20px; left: 20px; }
-  .hint { font-size: 9px; bottom: 14px; }
+.message { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 280px; padding: 18px 22px; border: 1px solid #c89a52; background: rgba(10,15,18,.94); font-size: 12px; letter-spacing: 2px; text-align: center; pointer-events: auto; }
+.message button { border: 1px solid #c89a52; background: #c89a52; color: #111820; padding: 12px 16px; min-height: 44px; font-weight: 800; letter-spacing: 1px; cursor: pointer; pointer-events: auto; }
+@media (max-width: 650px), (pointer: coarse) {
+ .stats { top: 58px; left: 16px; right: 16px; gap: 8px 14px; flex-wrap: wrap; font-size: 9px; }
+ .brand { top: 16px; left: 16px; font-size: 16px; }
+ .desktop-hint, .desktop-start-hint { display: none; }
+ .mobile-hint, .mobile-start-hint, .mobile-start { display: block; }
+ .hint { font-size: 9px; bottom: 12px; }
+ .mobile-controls { display: block; position: absolute; inset: 0; pointer-events: none; }
+ .joystick { position: absolute; left: 22px; bottom: 34px; width: 124px; height: 124px; border: 2px solid rgba(255,255,255,.45); border-radius: 50%; background: rgba(10,15,18,.28); pointer-events: auto; touch-action: none; }
+ .joystick-knob { position: absolute; width: 48px; height: 48px; left: 50%; top: 50%; transform: translate(-50%,-50%); border-radius: 50%; border: 1px solid rgba(255,255,255,.75); background: rgba(230,168,76,.55); pointer-events: none; }
+ .action-controls { position: absolute; right: 20px; bottom: 38px; display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: auto; }
+ .action-controls button { border: 1px solid rgba(255,255,255,.65); color: #fff; background: rgba(10,15,18,.72); border-radius: 50%; font-weight: 800; touch-action: manipulation; }
+ .scope-button { width: 62px; height: 62px; font-size: 9px; }
+ .fire-button { width: 82px; height: 82px; font-size: 15px; background: rgba(174,62,42,.88) !important; }
+ .mobile-start { min-width: 180px; }
 }
