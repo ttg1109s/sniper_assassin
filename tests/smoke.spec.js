@@ -15,6 +15,7 @@ async function openGame(page, path = "./") {
   try {
     await page.waitForFunction(
       () => window.__ready === true || window.__fatal !== null,
+      undefined,
       { timeout: 55000 }
     );
   } catch (error) {
