@@ -8,7 +8,7 @@ export function Hound({id,position}) {
  if(eliminated)return null;
  return <group ref={root} position={position}>
   <mesh position={[0,.7,0]} castShadow userData={{damageable:true,kind:'enemy',entityId:id}}><boxGeometry args={[1.25,.58,.72]}/><meshStandardMaterial color="#333b3d" metalness={.65} roughness={.4}/></mesh>
-  <mesh position={[0,.72,.56]} castShadow userData={{damageable:true,kind:'enemy',entityId:id}}><boxGeometry args={[.55,.42,.55}/><meshStandardMaterial color="#4a5150" metalness={.5}/></mesh>
+  <mesh position={[0,.72,.56]} castShadow userData={{damageable:true,kind:'enemy',entityId:id}}><boxGeometry args={[.55,.42,.55]}/><meshStandardMaterial color="#4a5150" metalness={.5}/></mesh>
   <mesh position={[0,.83,.84]}><boxGeometry args={[.32,.13,.08]}/><meshStandardMaterial color="#ff563d" emissive="#ff3b20" emissiveIntensity={2.8}/></mesh>
   {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+':'+z} position={[x*.42,.28,z*.22]}><boxGeometry args={[.16,.55,.17]}/><meshStandardMaterial color="#242b2c"/></mesh>))}
   <mesh position={[0,1.12,-.18]}><cylinderGeometry args={[.05,.05,.65,7]}/><meshStandardMaterial color="#7e8580"/></mesh>
