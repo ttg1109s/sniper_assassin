@@ -22,7 +22,11 @@ export function HUD() {
     {scopeEnabled && <div className="scope"><div className="scope-ring" /><div className="scope-cross" /></div>}
     {(!locked || completed) && <div className="message">
       {completed ? <><strong>HOÀN THÀNH NHIỆM VỤ</strong><span>Điểm số: {score}</span><button onClick={resetGame}>CHƠI LẠI</button></> :
-      <><strong>SNIPER ASSASSIN</strong><span className="desktop-start-hint">NHẤN VÀO MÀN HÌNH ĐỂ BẮT ĐẦU</span><span className="mobile-start-hint">ĐIỀU KHIỂN CẢM ỨNG ĐÃ SẴN SÀNG</span><button className="mobile-start" onClick={() => setLocked(true)}>CHẠM ĐỂ BẮT ĐẦU</button></>}
+      <><strong>SNIPER ASSASSIN</strong><span className="desktop-start-hint">NHẤN VÀO MÀN HÌNH ĐỂ BẮT ĐẦU</span><span className="mobile-start-hint">ĐIỀU KHIỂN CẢM ỨNG ĐÃ SẴN SÀNG</span><button className="start-button" onClick={() => {
+        const touchMode = window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+        if (touchMode) setLocked(true);
+        else document.querySelector('.game-shell canvas')?.requestPointerLock?.();
+      }}>BẮT ĐẦU</button></>}
     </div>}
     <div className="mobile-controls">
       <div className="joystick" ref={joystick}
