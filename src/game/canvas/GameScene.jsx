@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Environment } from '../scene/Environment.jsx';
 import { PlayerController } from '../player/PlayerController.jsx';
@@ -19,6 +19,7 @@ export function GameScene() {
   const keys = useRef(new Set());
   const raycaster = useRef(new THREE.Raycaster());
   const center = useRef(new THREE.Vector2(0, 0));
+  const movement = useMemo(() => ({ forward: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }), []);
   const locked = useGameStore((state) => state.locked);
   const scopeEnabled = useGameStore((state) => state.scopeEnabled);
   const completed = useGameStore((state) => state.completed);
@@ -84,18 +85,15 @@ export function GameScene() {
 
   useFrame((_, delta) => {
     if (!locked || completed) return;
-    const forward = new THREE.Vector3();
-    const right = new THREE.Vector3();
-    const up = new THREE.Vector3(0, 1, 0);
-    camera.getWorldDirection(forward);
-    forward.y = 0;
-    forward.normalize();
-    right.crossVectors(forward, up).normalize();
+    camera.getWorldDirection(movement.forward);
+    movement.forward.y = 0;
+    movement.forward.normalize();
+    movement.right.crossVectors(movement.forward, movement.up).normalize();
     const distance = 7.8 * Math.min(delta, 0.05);
-    if (keys.current.has('KeyW')) camera.position.addScaledVector(forward, distance);
-    if (keys.current.has('KeyS')) camera.position.addScaledVector(forward, -distance);
-    if (keys.current.has('KeyA')) camera.position.addScaledVector(right, distance);
-    if (keys.current.has('KeyD')) camera.position.addScaledVector(right, -distance);
+    if (keys.current.has('KeyW')) camera.position.addScaledVector(movement.forward, distance);
+    if (keys.current.has('KeyS')) camera.position.addScaledVector(movement.forward, -distance);
+    if (keys.current.has('KeyA')) camera.position.addScaledVector(movement.right, distance);
+    if (keys.current.has('KeyD')) camera.position.addScaledVector(movement.right, -distance);
     camera.position.y = 2.1;
   });
 
