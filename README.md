@@ -1,46 +1,36 @@
-# Saltline: Dead Frequency — Sniper Assassin
+# Saltline — Port Authority Breach Unit
 
-Game bắn tỉa góc nhìn thứ nhất lấy bối cảnh cảng container Blackwater trong đêm mưa. Dự án được tái triển khai độc lập bằng React 19, React Three Fiber, Three.js, Zustand và Vite; không nhúng nguyên tệp HTML đơn khối từ bản tham chiếu Saltline.
+Bản tái triển khai độc lập trải nghiệm FPS Saltline theo kiến trúc React + React Three Fiber + Three.js + Zustand. Mục tiêu là giữ đúng nhịp chơi, nhiệm vụ, không gian cảng, kẻ địch và giao diện của bản tham chiếu, đồng thời chia mã thành các mô-đun có thể bảo trì. Không nhúng nguyên file HTML 1,4 MB từ repository tham chiếu.
 
-## Gameplay
+## Trải nghiệm
 
-- Chiến dịch một màn: xâm nhập cảng, vô hiệu hóa ba relay uplink.
-- Súng bắn tỉa M40A5, ống ngắm quang học ×4, đạn băng 5 viên, dự trữ 25 viên và nạp đạn.
-- Drone Gull tuần tra trên không và robot Hound tuần tra mặt đất.
-- Mưa, sương mù, container, cần cẩu, đèn cảnh báo và vùng cầu cảng.
-- Mục tiêu relay có thể bị vô hiệu hóa bằng phát bắn chính xác; hạ địch được cộng điểm.
-- Chỉ số sinh tồn và mức độ đe dọa; bị Hound áp sát sẽ mất máu.
-- Điều khiển desktop và bố cục cảm ứng cho điện thoại.
+- FPS một màn tại cảng container Saltline Terminal lúc 05:42.
+- Nhiệm vụ theo trình tự: cắt ba uplink relay, sau đó chạy tới thuyền ở bến ngoài để thoát.
+- Súng trường góc nhìn thứ nhất, ngắm qua đầu ruồi/ADS, băng đạn 30 viên, dự trữ 120 viên và nạp đạn.
+- Gull drone tuần tra trên không và Hound robot tuần tra mặt đất.
+- Di chuyển WASD, ngắm chuột, bắn chuột trái, ADS chuột phải, nạp đạn R, cắt relay bằng cách giữ E, nhảy Space, chạy Shift, cúi C, tạm dừng Esc.
+- Điều khiển cảm ứng: joystick, kéo để nhìn, bắn, ngắm, nạp đạn, nhảy và giữ nút CUT khi đứng cạnh relay.
+- Cảng được dựng bằng hình học thủ tục: container có gân, cần cẩu, đèn pha, vũng nước, hàng rào bến và tàu tuần tra.
 
-## Điều khiển
-
-| Hành động | Desktop | Mobile |
-|---|---|---|
-| Di chuyển | WASD | Joystick trái |
-| Ngắm | Chuột | Kéo vùng màn hình |
-| Bắn | Click trái | FIRE |
-| Ống ngắm | Q | ×4 |
-| Nạp đạn | R | R |
-
-## Cài đặt
+## Chạy local
 
 Yêu cầu Node.js 20.19+ hoặc 22.12+.
 
-```bash
+\`\`\`bash
 npm install
 npm run dev
-```
+\`\`\`
 
-Kiểm tra bản production:
+Build production:
 
-```bash
+\`\`\`bash
 npm run build
 npm run preview
-```
+\`\`\`
 
-## Cấu trúc
+## Cấu trúc mã nguồn
 
-```text
+\`\`\`text
 src/
 ├── App.jsx
 ├── main.jsx
@@ -54,7 +44,8 @@ src/
     │   ├── GameCanvas.jsx
     │   └── GameScene.jsx
     ├── player/
-    │   └── PlayerController.jsx
+    │   ├── PlayerController.jsx
+    │   └── WeaponView.jsx
     ├── scene/
     │   └── Environment.jsx
     ├── objectives/
@@ -64,24 +55,14 @@ src/
     │   └── Hound.jsx
     └── effects/
         └── Rain.jsx
-```
+\`\`\`
 
-## Kiến trúc
+## Trạng thái tái triển khai
 
-- `GameScene` điều phối camera FPS, input, raycasting và vòng lặp nhiệm vụ.
-- `Environment` dựng cảng container và hệ thống chiếu sáng.
-- `Relay` quản lý ba mục tiêu uplink có thể bị vô hiệu hóa.
-- `Gull` và `Hound` là các thực thể địch độc lập với hành vi tuần tra/chase.
-- `Rain` quản lý hiệu ứng thời tiết bằng buffer geometry.
-- `gameStore` lưu tiến trình nhiệm vụ, đạn, sinh lực, cảnh báo và điểm.
-- `HUD` hiển thị mục tiêu, đe dọa, sinh lực, đạn và điều khiển cảm ứng.
+Đây là bản viết lại độc lập, không phải bản sao từng dòng mã nguồn. Hình học, vật liệu, hiệu ứng và logic được dựng lại trong các mô-đun React/Three.js. Mục tiêu hiện tại là khôi phục vòng chơi và bố cục trải nghiệm; độ tương đồng hình ảnh, âm thanh tổng hợp, animation chiến đấu, AI địch và tối ưu thiết bị vẫn cần tiếp tục tinh chỉnh và kiểm thử trên trình duyệt thực tế.
 
-## Triển khai
+## Tham chiếu
 
-GitHub Pages: https://ttg1109s.github.io/sniper_assassin/
-
-Workflow build và deploy chạy tự động khi có commit trên nhánh `main`.
-
-## Ghi chú
-
-Đây là bản tái triển khai gameplay theo hướng sniper, không phải bản sao nguyên mã nguồn Saltline. Mô hình 3D hiện được tạo bằng procedural geometry; chưa sử dụng asset nhân vật/súng có độ chi tiết cao, animation chuyên sâu, âm thanh môi trường hoặc hệ thống lưu chiến dịch.
+- Repository mirror: https://github.com/realcodebear/saltline-fable-5.2
+- Demo tham chiếu: https://realcodebear.github.io/saltline-fable-5.2/
+- Bản triển khai: https://ttg1109s.github.io/sniper_assassin/
