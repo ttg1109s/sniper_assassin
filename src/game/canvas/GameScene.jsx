@@ -50,7 +50,7 @@ export function GameScene(){
   camera.getWorldDirection(movement.forward);movement.forward.y=0;movement.forward.normalize();movement.right.crossVectors(movement.forward,movement.up).normalize();
   const forward=(keys.current.has('KeyW')?1:0)-(keys.current.has('KeyS')?1:0)+moveY;
   const strafe=(keys.current.has('KeyD')?1:0)-(keys.current.has('KeyA')?1:0)+moveX;
-  const speed=(sprinting?8.6:crouching?2.1:5.2)*(aiming?.62:1)*dt;
+  const speed=(sprinting?8.6:crouching?2.1:5.2)*(aiming ? 0.62 : 1)*dt;
   if(forward)camera.position.addScaledVector(movement.forward,speed*clamp(forward,-1,1));
   if(strafe)camera.position.addScaledVector(movement.right,speed*clamp(strafe,-1,1));
   if(jumpVelocity.current!==0||jumpOffset.current>0){jumpOffset.current=Math.max(0,jumpOffset.current+jumpVelocity.current*dt);jumpVelocity.current-=13.5*dt;if(jumpOffset.current===0)jumpVelocity.current=0;}
