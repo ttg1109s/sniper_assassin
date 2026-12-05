@@ -10,7 +10,7 @@ export function HUD(){
  const completed=useGameStore(s=>s.completed),failed=useGameStore(s=>s.failed);
  const setMove=useGameStore(s=>s.setMove),fire=useGameStore(s=>s.requestFire),setAim=useGameStore(s=>s.setAim);
  const reload=useGameStore(s=>s.reload),startMission=useGameStore(s=>s.startMission),setPhase=useGameStore(s=>s.setPhase);
- const setLocked=useGameStore(s=>s.setLocked),reset=useGameStore(s=>s.resetGame),updateSettings=useGameStore(s=>s.updateSettings);
+ const setLocked=useGameStore(s=>s.setLocked),setCutting=useGameStore(s=>s.setCutting),requestJump=useGameStore(s=>s.requestJump),reset=useGameStore(s=>s.resetGame),updateSettings=useGameStore(s=>s.updateSettings);
  const stick=useRef(null);
  const updateStick=e=>{const r=stick.current?.getBoundingClientRect();if(!r)return;const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,rad=r.width*.32,len=Math.max(1,Math.hypot(dx,dy)),k=Math.min(1,rad/len);setMove(dx*k/rad,-dy*k/rad);};
  const deploy=()=>{const touch=window.matchMedia?.('(pointer: coarse)').matches||navigator.maxTouchPoints>0;startMission('campaign','standard');if(touch)setLocked(true);else document.querySelector('.game-shell canvas')?.requestPointerLock?.();};
@@ -29,7 +29,7 @@ export function HUD(){
   {nearRelay&&<div className="relay-interact"><span className="relay-key">E</span><div><b>HOLD TO CUT RELAY</b><div className="cut-track"><i style={{width:(cutProgress*100)+'%'}}/></div></div></div>}
   <div className="bottom-hint desktop-hint">WASD MOVE <i>·</i> MOUSE LOOK <i>·</i> LMB FIRE <i>·</i> RMB AIM <i>·</i> E CUT RELAY <i>·</i> SHIFT SPRINT <i>·</i> SPACE JUMP</div>
   <div className="mobile-hint">JOYSTICK DI CHUYỂN · KÉO ĐỂ NHÌN · NÚT FIRE / AIM</div>
-  <div className="mobile-controls"><div className="joystick" ref={stick} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);updateStick(e);}} onPointerMove={e=>{if(e.buttons)updateStick(e);}} onPointerUp={()=>setMove(0,0)} onPointerCancel={()=>setMove(0,0)}><div className="joystick-knob"/></div><div className="touch-actions"><button onClick={()=>setAim(!aiming)}>AIM</button><button className="touch-fire" onClick={fire}>FIRE</button><button onClick={reload}>R</button></div></div>
+  <div className="mobile-controls"><div className="joystick" ref={stick} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);updateStick(e);}} onPointerMove={e=>{if(e.buttons)updateStick(e);}} onPointerUp={()=>setMove(0,0)} onPointerCancel={()=>setMove(0,0)}><div className="joystick-knob"/></div><div className="touch-actions">{nearRelay&&<button onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);setCutting(true);}} onPointerUp={()=>setCutting(false)} onPointerCancel={()=>setCutting(false)}>CUT</button>}<button onClick={requestJump}>JUMP</button><button onClick={()=>setAim(!aiming)}>AIM</button><button className="touch-fire" onClick={fire}>FIRE</button><button onClick={reload}>R</button></div></div>
  </>}
  {phase!=='playing'&&<div className="mission-modal"><div className="modal-kicker">PORT AUTHORITY BREACH UNIT · SALTLINE TERMINAL · 05:42</div>
   <h1>{completed?'EXTRACTION COMPLETE':failed?'OPERATOR DOWN':phase==='paused'?'MISSION PAUSED':'SALTLINE'}</h1>
