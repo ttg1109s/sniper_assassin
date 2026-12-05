@@ -20,6 +20,7 @@ export function GameScene(){
  const movement=useMemo(()=>({forward:new THREE.Vector3(),right:new THREE.Vector3(),up:new THREE.Vector3(0,1,0)}),[]);
  const threatVectors=useMemo(()=>THREATS.map(p=>new THREE.Vector3(...p)),[]);
  const jumpVersion=useGameStore(s=>s.jumpVersion),locked=useGameStore(s=>s.locked),phase=useGameStore(s=>s.phase),aiming=useGameStore(s=>s.aiming),completed=useGameStore(s=>s.completed),failed=useGameStore(s=>s.failed),fireVersion=useGameStore(s=>s.fireVersion);
+ lockedRef.current=locked;
  const setLocked=useGameStore(s=>s.setLocked),setAim=useGameStore(s=>s.setAim),spendRound=useGameStore(s=>s.spendRound),reload=useGameStore(s=>s.reload),disableRelay=useGameStore(s=>s.disableRelay),eliminateEnemy=useGameStore(s=>s.eliminateEnemy),registerHit=useGameStore(s=>s.registerHit);
  const shoot=()=>{if(cooldown.current>0||!spendRound())return;cooldown.current=.115;raycaster.current.setFromCamera(center,camera);raycaster.current.far=180;const meshes=[];scene.traverse(o=>{if(o.isMesh&&o.userData.damageable)meshes.push(o);});const hit=raycaster.current.intersectObjects(meshes,false)[0];if(!hit)return;if(hit.object.userData.kind==='enemy')eliminateEnemy(hit.object.userData.entityId);registerHit();};
  useEffect(()=>{
@@ -28,7 +29,7 @@ export function GameScene(){
   const onMouseMove=e=>{if(document.pointerLockElement!==canvas)return;camera.rotation.order='YXZ';const sensitivity=useGameStore.getState().sensitivity||1;camera.rotation.y-=e.movementX*.0018*sensitivity;camera.rotation.x=clamp(camera.rotation.x-e.movementY*.0018*sensitivity,-1.35,1.35);};
   const onMouseDown=e=>{if(phase!=='playing'||completed||failed)return;if(!touchMode&&document.pointerLockElement!==canvas){canvas.requestPointerLock?.();return;}if(e.button===0)shoot();if(e.button===2)setAim(true);};
   const onMouseUp=e=>{if(e.button===2)setAim(false);};
-  const onPointerDown=e=>{if(!touchMode||e.pointerType!=='touch'||!locked||phase!=='playing')return;touchPointer.current=e.pointerId;lastTouch.current={x:e.clientX,y:e.clientY};canvas.setPointerCapture?.(e.pointerId);};
+  const onPointerDown=e=>{if(!touchMode||e.pointerType!=='touch'||!lockedRef.current||phase!=='playing')return;touchPointer.current=e.pointerId;lastTouch.current={x:e.clientX,y:e.clientY};canvas.setPointerCapture?.(e.pointerId);};
   const onPointerMove=e=>{if(e.pointerId!==touchPointer.current)return;const dx=e.clientX-lastTouch.current.x,dy=e.clientY-lastTouch.current.y;lastTouch.current={x:e.clientX,y:e.clientY};camera.rotation.order='YXZ';camera.rotation.y-=dx*.0045;camera.rotation.x=clamp(camera.rotation.x-dy*.0045,-1.35,1.35);};
   const onPointerUp=e=>{if(e.pointerId===touchPointer.current)touchPointer.current=null;};
   const onKeyDown=e=>{keys.current.add(e.code);if(e.code==='KeyR'&&!e.repeat)reload();if(e.code==='Escape'&&phase==='playing')useGameStore.getState().setPhase('paused');if(e.code==='ShiftLeft'||e.code==='ShiftRight')useGameStore.getState().setSprint(true);if(e.code==='KeyC')useGameStore.getState().setCrouch(true);if(e.code==='Space'&&!e.repeat&&jumpOffset.current<=.02)jumpVelocity.current=5.3;if(e.code==='KeyE'&&!e.repeat&&nearbyRelay.current){const relay=useGameStore.getState().relays.find(r=>r.id===nearbyRelay.current);if(relay&&!relay.disabled){cutClock.current=0;useGameStore.getState().setCutting(true);useGameStore.getState().setCutProgress(.001);}}};
@@ -37,7 +38,7 @@ export function GameScene(){
   canvas.addEventListener('mousedown',onMouseDown);canvas.addEventListener('mouseup',onMouseUp);canvas.addEventListener('contextmenu',onContext);canvas.addEventListener('pointerdown',onPointerDown);canvas.addEventListener('pointermove',onPointerMove);canvas.addEventListener('pointerup',onPointerUp);canvas.addEventListener('pointercancel',onPointerUp);
   document.addEventListener('pointerlockchange',onLock);document.addEventListener('mousemove',onMouseMove);document.addEventListener('keydown',onKeyDown);document.addEventListener('keyup',onKeyUp);
   return()=>{canvas.removeEventListener('mousedown',onMouseDown);canvas.removeEventListener('mouseup',onMouseUp);canvas.removeEventListener('contextmenu',onContext);canvas.removeEventListener('pointerdown',onPointerDown);canvas.removeEventListener('pointermove',onPointerMove);canvas.removeEventListener('pointerup',onPointerUp);canvas.removeEventListener('pointercancel',onPointerUp);document.removeEventListener('pointerlockchange',onLock);document.removeEventListener('mousemove',onMouseMove);document.removeEventListener('keydown',onKeyDown);document.removeEventListener('keyup',onKeyUp);if(document.pointerLockElement===canvas)document.exitPointerLock?.();};
- },[camera,gl,scene,setLocked,setAim,reload,phase,completed,failed,locked]);
+ },[camera,gl,scene,setLocked,setAim,reload,phase,completed,failed]);
  useEffect(()=>{camera.fov=aiming?48:(useGameStore.getState().fov||76);camera.updateProjectionMatrix();},[camera,aiming]);
  useEffect(()=>{if(jumpVersion>0)jumpVelocity.current=5.3;},[jumpVersion]);
  useEffect(()=>{if(fireVersion>0&&locked&&phase==='playing'&&!completed&&!failed)shoot();},[fireVersion]);
