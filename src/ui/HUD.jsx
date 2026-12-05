@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore.js';
+import { playReload,setGameVolume } from '../game/audio/audioSystem.js';
 
 export function HUD(){
  const [panel,setPanel]=useState('none');
@@ -11,6 +12,7 @@ export function HUD(){
  const setMove=useGameStore(s=>s.setMove),fire=useGameStore(s=>s.requestFire),setAim=useGameStore(s=>s.setAim);
  const reload=useGameStore(s=>s.reload),startMission=useGameStore(s=>s.startMission),setPhase=useGameStore(s=>s.setPhase);
  const setLocked=useGameStore(s=>s.setLocked),setCutting=useGameStore(s=>s.setCutting),requestJump=useGameStore(s=>s.requestJump),reset=useGameStore(s=>s.resetGame),updateSettings=useGameStore(s=>s.updateSettings);
+ const reloadWithSound=()=>{reload();playReload();};
  const stick=useRef(null);
  const updateStick=e=>{const r=stick.current?.getBoundingClientRect();if(!r)return;const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,rad=r.width*.32,len=Math.max(1,Math.hypot(dx,dy)),k=Math.min(1,rad/len);setMove(dx*k/rad,-dy*k/rad);};
  const deploy=()=>{const touch=window.matchMedia?.('(pointer: coarse)').matches||navigator.maxTouchPoints>0;startMission('campaign','standard');if(touch)setLocked(true);else document.querySelector('.game-shell canvas')?.requestPointerLock?.();};
@@ -29,7 +31,7 @@ export function HUD(){
   {nearRelay&&<div className="relay-interact"><span className="relay-key">E</span><div><b>HOLD TO CUT RELAY</b><div className="cut-track"><i style={{width:(cutProgress*100)+'%'}}/></div></div></div>}
   <div className="bottom-hint desktop-hint">WASD MOVE <i>·</i> MOUSE LOOK <i>·</i> LMB FIRE <i>·</i> RMB AIM <i>·</i> E CUT RELAY <i>·</i> SHIFT SPRINT <i>·</i> SPACE JUMP</div>
   <div className="mobile-hint">JOYSTICK DI CHUYỂN · KÉO ĐỂ NHÌN · NÚT FIRE / AIM</div>
-  <div className="mobile-controls"><div className="joystick" ref={stick} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);updateStick(e);}} onPointerMove={e=>{if(e.buttons)updateStick(e);}} onPointerUp={()=>setMove(0,0)} onPointerCancel={()=>setMove(0,0)}><div className="joystick-knob"/></div><div className="touch-actions">{nearRelay&&<button onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);setCutting(true);}} onPointerUp={()=>setCutting(false)} onPointerCancel={()=>setCutting(false)}>CUT</button>}<button onClick={requestJump}>JUMP</button><button onClick={()=>setAim(!aiming)}>AIM</button><button className="touch-fire" onClick={fire}>FIRE</button><button onClick={reload}>R</button></div></div>
+  <div className="mobile-controls"><div className="joystick" ref={stick} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);updateStick(e);}} onPointerMove={e=>{if(e.buttons)updateStick(e);}} onPointerUp={()=>setMove(0,0)} onPointerCancel={()=>setMove(0,0)}><div className="joystick-knob"/></div><div className="touch-actions">{nearRelay&&<button onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);setCutting(true);}} onPointerUp={()=>setCutting(false)} onPointerCancel={()=>setCutting(false)}>CUT</button>}<button onClick={requestJump}>JUMP</button><button onClick={()=>setAim(!aiming)}>AIM</button><button className="touch-fire" onClick={fire}>FIRE</button><button onClick={reloadWithSound}>R</button></div></div>
  </>}
  {phase!=='playing'&&<div className="mission-modal"><div className="modal-kicker">PORT AUTHORITY BREACH UNIT · SALTLINE TERMINAL · 05:42</div>
   <h1>{completed?'EXTRACTION COMPLETE':failed?'OPERATOR DOWN':phase==='paused'?'MISSION PAUSED':'SALTLINE'}</h1>
@@ -40,7 +42,7 @@ export function HUD(){
   {(completed||failed)&&<button onClick={reset}>REDEPLOY</button>}
   {panel!=='none'&&<div className="subpanel"><button className="panel-close" onClick={()=>setPanel('none')}>CLOSE ×</button>
    {panel==='controls'?<div><b>CONTROLS</b><p>WASD move · Mouse look · LMB fire · RMB aim · R reload · E cut relay · Space jump · Shift sprint · C crouch · Esc pause</p></div>:
-   <div><b>SETTINGS</b><label>Mouse sensitivity <input type="range" min=".3" max="2" step=".1" defaultValue="1" onChange={e=>updateSettings({sensitivity:Number(e.target.value)})}/></label><label>Field of view <input type="range" min="60" max="100" step="1" defaultValue="76" onChange={e=>updateSettings({fov:Number(e.target.value)})}/></label><label>Volume <input type="range" min="0" max="1" step=".05" defaultValue=".7" onChange={e=>updateSettings({volume:Number(e.target.value)})}/></label></div>}
+   <div><b>SETTINGS</b><label>Mouse sensitivity <input type="range" min=".3" max="2" step=".1" defaultValue="1" onChange={e=>updateSettings({sensitivity:Number(e.target.value)})}/></label><label>Field of view <input type="range" min="60" max="100" step="1" defaultValue="76" onChange={e=>updateSettings({fov:Number(e.target.value)})}/></label><label>Volume <input type="range" min="0" max="1" step=".05" defaultValue=".7" onChange={e=>{const value=Number(e.target.value);updateSettings({volume:value});setGameVolume(value);}}/></label></div>}
   </div>}
   <small>{phase==='title'?'A FIVE-MINUTE FIRST-PERSON RAID · DESKTOP RECOMMENDED':'SCORE '+String(score).padStart(5,'0')+' · '+kills+' HOSTILES NEUTRALIZED'}</small>
  </div>}
