@@ -16,6 +16,14 @@ npm run dev
 
 Mở URL local do Vite hiển thị trong terminal.
 
+## Triển khai GitHub Pages
+
+Repository được cấu hình tự động triển khai lên GitHub Pages khi có commit mới trên nhánh `main` hoặc chạy workflow thủ công. Địa chỉ dự kiến của website:
+
+https://ttg1109s.github.io/sniper_assassin/
+
+Trong lần triển khai đầu tiên, GitHub Pages cần được bật với nguồn **GitHub Actions** trong Settings → Pages nếu workflow chưa thể tự bật Pages bằng quyền `GITHUB_TOKEN`. Theo dõi trạng thái tại tab Actions, workflow **Deploy to GitHub Pages**.
+
 ## Kiểm tra bản production
 
 ```bash
