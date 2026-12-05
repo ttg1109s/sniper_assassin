@@ -1,6 +1,6 @@
 # Sniper Assassin 3D
 
-Game bắn tỉa 3D góc nhìn thứ nhất, xây dựng bằng **Three.js** và **Vite**. Repository được tổ chức theo kiến trúc modular để tách riêng engine loop, thế giới 3D, người chơi, vũ khí, mục tiêu, nhiệm vụ và giao diện.
+Game bắn tỉa 3D góc nhìn thứ nhất, xây dựng bằng **React 19**, **React Three Fiber 9**, **Three.js** và **Vite**. React quản lý giao diện và trạng thái ứng dụng; React Three Fiber dựng thế giới 3D bằng component; Zustand lưu trạng thái gameplay.
 
 ## Yêu cầu
 
@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-Mở địa chỉ local do Vite in ra trong terminal.
+Mở URL local do Vite hiển thị trong terminal.
 
 ## Kiểm tra bản production
 
@@ -31,59 +31,53 @@ npm run preview
 - **Q**: bật/tắt ống ngắm
 - **ESC**: nhả chuột
 
-## Cấu trúc mã nguồn
+## Cấu trúc dự án
 
 ```text
 src/
-├── core/
-│   ├── EventBus.js
-│   ├── Game.js
-│   └── GameLoop.js
-├── missions/
-│   └── MissionManager.js
-├── player/
-│   ├── InputController.js
-│   └── PlayerController.js
-├── scene/
-│   ├── Environment.js
-│   ├── Lighting.js
-│   └── World.js
-├── systems/
-│   └── ScoreSystem.js
-├── targets/
-│   ├── Target.js
-│   └── TargetManager.js
+├── App.jsx
+├── main.jsx
+├── style.css
+├── store/
+│   └── gameStore.js
 ├── ui/
-│   └── HUD.js
-├── weapons/
-│   ├── Scope.js
-│   └── WeaponController.js
-├── main.js
-└── style.css
+│   └── HUD.jsx
+└── game/
+    ├── canvas/
+    │   ├── GameCanvas.jsx
+    │   └── GameScene.jsx
+    ├── player/
+    │   └── PlayerController.jsx
+    ├── scene/
+    │   └── Environment.jsx
+    └── targets/
+        └── Target.jsx
 ```
 
-## Ranh giới module
+## Kiến trúc
 
-- **core**: vòng đời game, event bus và vòng lặp cập nhật/render.
-- **scene**: khởi tạo scene, ánh sáng và môi trường đô thị.
-- **player**: tiếp nhận input, điều khiển camera và di chuyển FPS.
-- **weapons**: chế độ ống ngắm và raycast bắn mục tiêu.
-- **targets**: tạo, cập nhật và quản lý trạng thái mục tiêu.
-- **missions**: theo dõi điều kiện hoàn thành nhiệm vụ.
-- **systems**: tính điểm và các hệ thống gameplay độc lập.
-- **ui**: hiển thị HUD, điểm số và trạng thái nhiệm vụ.
+- **app / App.jsx**: ghép màn hình game, canvas 3D và HUD.
+- **game/canvas**: cấu hình React Three Fiber Canvas và lắp ráp scene.
+- **game/scene**: ánh sáng, mặt đất và môi trường đô thị.
+- **game/player**: camera FPS, Pointer Lock, bàn phím và di chuyển.
+- **game/targets**: các mục tiêu 3D và chuyển động tuần tra.
+- **store**: trạng thái điểm số, mục tiêu, ống ngắm, pointer lock và hoàn thành nhiệm vụ bằng Zustand.
+- **ui**: HUD React phản ánh trạng thái game.
 
-Các module phát thông báo qua `EventBus` thay vì phụ thuộc vòng tròn vào nhau. Tài nguyên hình ảnh/âm thanh bổ sung đặt trong `public/models`, `public/textures` và `public/audio`; các thư mục này được tạo khi thêm asset thực tế.
+## Gameplay được giữ lại
 
-## Tính năng hiện có
+- Môi trường đô thị 3D, ánh sáng và bóng đổ.
+- Góc nhìn FPS, Pointer Lock, WASD và giới hạn góc nhìn dọc.
+- Ống ngắm zoom bằng phím Q.
+- Năm mục tiêu huấn luyện chuyển động nhẹ.
+- Bắn bằng raycasting vào phần thân/đầu mục tiêu.
+- Mỗi mục tiêu cộng 100 điểm; HUD hiển thị điểm và số mục tiêu còn lại.
+- Hoàn thành nhiệm vụ khi loại bỏ đủ năm mục tiêu và có thể chơi lại.
 
-- Thành phố 3D dựng bằng hình khối và ánh sáng đổ bóng.
-- Camera FPS, Pointer Lock, WASD và giới hạn góc nhìn dọc.
-- Ống ngắm có hiệu ứng zoom.
-- Năm mục tiêu huấn luyện dạng hình khối/silhouette, chuyển động tuần tra nhẹ.
-- Raycast, điểm số, số mục tiêu còn lại và điều kiện hoàn thành nhiệm vụ.
-- Vòng lặp cập nhật dùng `WebGLRenderer.setAnimationLoop()`, delta time được giới hạn để tránh bước nhảy lớn sau khi tab bị treo.
+## Quy tắc hiệu năng
+
+Không dùng React state để cập nhật vị trí 3D ở mỗi frame. Chuyển động camera và mục tiêu chạy trong `useFrame`; Zustand chỉ quản lý trạng thái gameplay cần phản ánh lên giao diện. React Three Fiber tự quản lý render loop và đồng bộ scene Three.js.
 
 ## Giới hạn hiện tại
 
-Đây vẫn là prototype gameplay. Chưa có mô hình súng/nhân vật chi tiết, hoạt ảnh, âm thanh, vật lý đạn, AI phát hiện người chơi, nhiều màn chơi hoặc lưu tiến trình. Những hệ thống này có thể được bổ sung vào các module tương ứng mà không phải dồn logic trở lại `main.js`.
+Đây vẫn là prototype. Mục tiêu được dựng bằng hình học cơ bản; chưa có model súng/nhân vật chi tiết, hoạt ảnh, âm thanh, vật lý đạn, AI phát hiện người chơi, nhiều bản đồ hoặc lưu tiến trình.
