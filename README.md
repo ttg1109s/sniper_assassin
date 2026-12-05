@@ -1,45 +1,44 @@
-# Sniper Assassin 3D
+# Saltline: Dead Frequency — Sniper Assassin
 
-Game bắn tỉa 3D góc nhìn thứ nhất, xây dựng bằng **React 19**, **React Three Fiber 9**, **Three.js** và **Vite**. React quản lý giao diện và trạng thái ứng dụng; React Three Fiber dựng thế giới 3D bằng component; Zustand lưu trạng thái gameplay.
+Game bắn tỉa góc nhìn thứ nhất lấy bối cảnh cảng container Blackwater trong đêm mưa. Dự án được tái triển khai độc lập bằng React 19, React Three Fiber, Three.js, Zustand và Vite; không nhúng nguyên tệp HTML đơn khối từ bản tham chiếu Saltline.
 
-## Yêu cầu
+## Gameplay
 
-- Node.js 20.19+ hoặc 22.12+
-- npm
+- Chiến dịch một màn: xâm nhập cảng, vô hiệu hóa ba relay uplink.
+- Súng bắn tỉa M40A5, ống ngắm quang học ×4, đạn băng 5 viên, dự trữ 25 viên và nạp đạn.
+- Drone Gull tuần tra trên không và robot Hound tuần tra mặt đất.
+- Mưa, sương mù, container, cần cẩu, đèn cảnh báo và vùng cầu cảng.
+- Mục tiêu relay có thể bị vô hiệu hóa bằng phát bắn chính xác; hạ địch được cộng điểm.
+- Chỉ số sinh tồn và mức độ đe dọa; bị Hound áp sát sẽ mất máu.
+- Điều khiển desktop và bố cục cảm ứng cho điện thoại.
 
-## Cài đặt và chạy
+## Điều khiển
+
+| Hành động | Desktop | Mobile |
+|---|---|---|
+| Di chuyển | WASD | Joystick trái |
+| Ngắm | Chuột | Kéo vùng màn hình |
+| Bắn | Click trái | FIRE |
+| Ống ngắm | Q | ×4 |
+| Nạp đạn | R | R |
+
+## Cài đặt
+
+Yêu cầu Node.js 20.19+ hoặc 22.12+.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Mở URL local do Vite hiển thị trong terminal.
-
-## Triển khai GitHub Pages
-
-Repository được cấu hình tự động triển khai lên GitHub Pages khi có commit mới trên nhánh `main` hoặc chạy workflow thủ công. Địa chỉ dự kiến của website:
-
-https://ttg1109s.github.io/sniper_assassin/
-
-Trong lần triển khai đầu tiên, GitHub Pages cần được bật với nguồn **GitHub Actions** trong Settings → Pages nếu workflow chưa thể tự bật Pages bằng quyền `GITHUB_TOKEN`. Theo dõi trạng thái tại tab Actions, workflow **Deploy to GitHub Pages**.
-
-## Kiểm tra bản production
+Kiểm tra bản production:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Điều khiển
-
-- **W / A / S / D**: di chuyển
-- **Chuột**: xoay camera và ngắm
-- **Nhấp chuột trái**: khóa chuột để bắt đầu; khi đã khóa thì nhấp để bắn
-- **Q**: bật/tắt ống ngắm
-- **ESC**: nhả chuột
-
-## Cấu trúc dự án
+## Cấu trúc
 
 ```text
 src/
@@ -58,34 +57,31 @@ src/
     │   └── PlayerController.jsx
     ├── scene/
     │   └── Environment.jsx
-    └── targets/
-        └── Target.jsx
+    ├── objectives/
+    │   └── Relay.jsx
+    ├── enemies/
+    │   ├── Gull.jsx
+    │   └── Hound.jsx
+    └── effects/
+        └── Rain.jsx
 ```
 
 ## Kiến trúc
 
-- **App.jsx**: ghép màn hình game, canvas 3D và HUD.
-- **game/canvas**: cấu hình React Three Fiber Canvas và lắp ráp scene.
-- **game/scene**: ánh sáng, mặt đất và môi trường đô thị.
-- **game/player**: camera FPS, Pointer Lock, bàn phím và di chuyển.
-- **game/targets**: các mục tiêu 3D và chuyển động tuần tra.
-- **store**: trạng thái điểm số, mục tiêu, ống ngắm, pointer lock và hoàn thành nhiệm vụ bằng Zustand.
-- **ui**: HUD React phản ánh trạng thái game.
+- `GameScene` điều phối camera FPS, input, raycasting và vòng lặp nhiệm vụ.
+- `Environment` dựng cảng container và hệ thống chiếu sáng.
+- `Relay` quản lý ba mục tiêu uplink có thể bị vô hiệu hóa.
+- `Gull` và `Hound` là các thực thể địch độc lập với hành vi tuần tra/chase.
+- `Rain` quản lý hiệu ứng thời tiết bằng buffer geometry.
+- `gameStore` lưu tiến trình nhiệm vụ, đạn, sinh lực, cảnh báo và điểm.
+- `HUD` hiển thị mục tiêu, đe dọa, sinh lực, đạn và điều khiển cảm ứng.
 
-## Gameplay được giữ lại
+## Triển khai
 
-- Môi trường đô thị 3D, ánh sáng và bóng đổ.
-- Góc nhìn FPS, Pointer Lock, WASD và giới hạn góc nhìn dọc.
-- Ống ngắm zoom bằng phím Q.
-- Năm mục tiêu huấn luyện chuyển động nhẹ.
-- Bắn bằng raycasting vào phần thân/đầu mục tiêu.
-- Mỗi mục tiêu cộng 100 điểm; HUD hiển thị điểm và số mục tiêu còn lại.
-- Hoàn thành nhiệm vụ khi loại bỏ đủ năm mục tiêu và có thể chơi lại.
+GitHub Pages: https://ttg1109s.github.io/sniper_assassin/
 
-## Quy tắc hiệu năng
+Workflow build và deploy chạy tự động khi có commit trên nhánh `main`.
 
-Không dùng React state để cập nhật vị trí 3D ở mỗi frame. Chuyển động camera và mục tiêu chạy trong `useFrame`; Zustand chỉ quản lý trạng thái gameplay cần phản ánh lên giao diện. React Three Fiber tự quản lý render loop và đồng bộ scene Three.js.
+## Ghi chú
 
-## Giới hạn hiện tại
-
-Đây vẫn là prototype. Mục tiêu được dựng bằng hình học cơ bản; chưa có model súng/nhân vật chi tiết, hoạt ảnh, âm thanh, vật lý đạn, AI phát hiện người chơi, nhiều bản đồ hoặc lưu tiến trình.
+Đây là bản tái triển khai gameplay theo hướng sniper, không phải bản sao nguyên mã nguồn Saltline. Mô hình 3D hiện được tạo bằng procedural geometry; chưa sử dụng asset nhân vật/súng có độ chi tiết cao, animation chuyên sâu, âm thanh môi trường hoặc hệ thống lưu chiến dịch.
