@@ -38,7 +38,7 @@ export class Game {
       onLockChange: locked => this.hud.setLocked(locked)
     });
     this.player = new PlayerController(this.camera, this.input);
-    this.loop = new GameLoop(this.renderer, delta => this.update(delta));
+    this.loop = new GameLoop(this.renderer, (delta, time) => this.update(delta, time));
     this.loop.attach(this.world.scene, this.camera);
     this.handleResize = this.handleResize.bind(this);
     window.addEventListener('resize', this.handleResize);
