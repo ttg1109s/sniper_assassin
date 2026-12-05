@@ -56,7 +56,7 @@ src/
 
 ## Kiến trúc
 
-- **app / App.jsx**: ghép màn hình game, canvas 3D và HUD.
+- **App.jsx**: ghép màn hình game, canvas 3D và HUD.
 - **game/canvas**: cấu hình React Three Fiber Canvas và lắp ráp scene.
 - **game/scene**: ánh sáng, mặt đất và môi trường đô thị.
 - **game/player**: camera FPS, Pointer Lock, bàn phím và di chuyển.
