@@ -57,10 +57,15 @@ test("default mission initializes and renders", async ({ page }) => {
 });
 
 test("benchmark query mode remains available", async ({ page }) => {
+  // Software WebGL startup and benchmark rendering are substantially slower in CI.
+  test.setTimeout(150000);
   await openGame(page, "./?bench=1");
   await expect(page.locator("#bench")).toBeVisible();
-  expect(await page.evaluate(() => window.__G.params.noaudio)).toBe("1");
-  expect(await page.evaluate(() => window.__G.params.autostart)).toBe("1");
+  const params = await page.evaluate(() => ({
+    noaudio: window.__G.params.noaudio,
+    autostart: window.__G.params.autostart
+  }));
+  expect(params).toEqual({ noaudio: "1", autostart: "1" });
 });
 
 test("render showcase query remains available", async ({ page }) => {
