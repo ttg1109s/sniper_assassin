@@ -9,6 +9,7 @@ import { Gull } from '../enemies/Gull.jsx';
 import { Hound } from '../enemies/Hound.jsx';
 import { Rain } from '../effects/Rain.jsx';
 import { useGameStore } from '../../store/gameStore.js';
+import { playShot,playHit,playRelay,playDamage,playReload } from '../audio/audioSystem.js';
 const RELAYS=[{id:'relay-north',name:'NORTH UPLINK',position:[-16,1.6,-30]},{id:'relay-yard',name:'BERTH CONTROL',position:[12,1.6,-53]},{id:'relay-crane',name:'CRANE CONTROL',position:[22,1.6,-76]}];
 const THREATS=[[-19,9,-39],[18,10,-60],[-5,0,-42],[19,0,-82]];
 const clamp=THREE.MathUtils.clamp;
@@ -22,7 +23,7 @@ export function GameScene(){
  const jumpVersion=useGameStore(s=>s.jumpVersion),locked=useGameStore(s=>s.locked),phase=useGameStore(s=>s.phase),aiming=useGameStore(s=>s.aiming),completed=useGameStore(s=>s.completed),failed=useGameStore(s=>s.failed),fireVersion=useGameStore(s=>s.fireVersion);
  lockedRef.current=locked;
  const setLocked=useGameStore(s=>s.setLocked),setAim=useGameStore(s=>s.setAim),spendRound=useGameStore(s=>s.spendRound),reload=useGameStore(s=>s.reload),disableRelay=useGameStore(s=>s.disableRelay),eliminateEnemy=useGameStore(s=>s.eliminateEnemy),registerHit=useGameStore(s=>s.registerHit);
- const shoot=()=>{if(cooldown.current>0||!spendRound())return;cooldown.current=.115;raycaster.current.setFromCamera(center,camera);raycaster.current.far=180;const meshes=[];scene.traverse(o=>{if(o.isMesh&&o.userData.damageable)meshes.push(o);});const hit=raycaster.current.intersectObjects(meshes,false)[0];if(!hit)return;if(hit.object.userData.kind==='enemy')eliminateEnemy(hit.object.userData.entityId);registerHit();};
+ const shoot=()=>{if(cooldown.current>0||!spendRound())return;cooldown.current=.115;playShot();raycaster.current.setFromCamera(center,camera);raycaster.current.far=180;const meshes=[];scene.traverse(o=>{if(o.isMesh&&o.userData.damageable)meshes.push(o);});const hit=raycaster.current.intersectObjects(meshes,false)[0];if(!hit)return;if(hit.object.userData.kind==='enemy'){eliminateEnemy(hit.object.userData.entityId);playHit();}registerHit();};
  useEffect(()=>{
   const canvas=gl.domElement,touchMode=window.matchMedia?.('(pointer: coarse)').matches||navigator.maxTouchPoints>0;
   const onLock=()=>{if(!touchMode)setLocked(document.pointerLockElement===canvas);};
@@ -32,7 +33,7 @@ export function GameScene(){
   const onPointerDown=e=>{if(!touchMode||e.pointerType!=='touch'||!lockedRef.current||phase!=='playing')return;touchPointer.current=e.pointerId;lastTouch.current={x:e.clientX,y:e.clientY};canvas.setPointerCapture?.(e.pointerId);};
   const onPointerMove=e=>{if(e.pointerId!==touchPointer.current)return;const dx=e.clientX-lastTouch.current.x,dy=e.clientY-lastTouch.current.y;lastTouch.current={x:e.clientX,y:e.clientY};camera.rotation.order='YXZ';camera.rotation.y-=dx*.0045;camera.rotation.x=clamp(camera.rotation.x-dy*.0045,-1.35,1.35);};
   const onPointerUp=e=>{if(e.pointerId===touchPointer.current)touchPointer.current=null;};
-  const onKeyDown=e=>{keys.current.add(e.code);if(e.code==='KeyR'&&!e.repeat)reload();if(e.code==='Escape'&&phase==='playing')useGameStore.getState().setPhase('paused');if(e.code==='ShiftLeft'||e.code==='ShiftRight')useGameStore.getState().setSprint(true);if(e.code==='KeyC')useGameStore.getState().setCrouch(true);if(e.code==='Space'&&!e.repeat&&jumpOffset.current<=.02)jumpVelocity.current=5.3;if(e.code==='KeyE'&&!e.repeat&&nearbyRelay.current){const relay=useGameStore.getState().relays.find(r=>r.id===nearbyRelay.current);if(relay&&!relay.disabled){cutClock.current=0;useGameStore.getState().setCutting(true);useGameStore.getState().setCutProgress(.001);}}};
+  const onKeyDown=e=>{keys.current.add(e.code);if(e.code==='KeyR'&&!e.repeat){reload();playReload();}if(e.code==='Escape'&&phase==='playing')useGameStore.getState().setPhase('paused');if(e.code==='ShiftLeft'||e.code==='ShiftRight')useGameStore.getState().setSprint(true);if(e.code==='KeyC')useGameStore.getState().setCrouch(true);if(e.code==='Space'&&!e.repeat&&jumpOffset.current<=.02)jumpVelocity.current=5.3;if(e.code==='KeyE'&&!e.repeat&&nearbyRelay.current){const relay=useGameStore.getState().relays.find(r=>r.id===nearbyRelay.current);if(relay&&!relay.disabled){cutClock.current=0;useGameStore.getState().setCutting(true);useGameStore.getState().setCutProgress(.001);}}};
   const onKeyUp=e=>{keys.current.delete(e.code);if(e.code==='ShiftLeft'||e.code==='ShiftRight')useGameStore.getState().setSprint(false);if(e.code==='KeyC')useGameStore.getState().setCrouch(false);if(e.code==='KeyE'){cutClock.current=0;useGameStore.getState().setCutting(false);useGameStore.getState().setCutProgress(0);}};
   const onContext=e=>e.preventDefault();
   canvas.addEventListener('mousedown',onMouseDown);canvas.addEventListener('mouseup',onMouseUp);canvas.addEventListener('contextmenu',onContext);canvas.addEventListener('pointerdown',onPointerDown);canvas.addEventListener('pointermove',onPointerMove);canvas.addEventListener('pointerup',onPointerUp);canvas.addEventListener('pointercancel',onPointerUp);
@@ -58,11 +59,11 @@ export function GameScene(){
   let closest=null,closestDistance=Infinity;
   for(const relay of RELAYS){if(relays.find(r=>r.id===relay.id)?.disabled)continue;const point=new THREE.Vector3(relay.position[0],1,relay.position[2]);const distance=camera.position.distanceTo(point);const facing=movement.forward.dot(point.sub(camera.position).normalize());if(distance<4.4&&facing>.25&&distance<closestDistance){closest=relay.id;closestDistance=distance;}}
   nearbyRelay.current=closest;state.setNearRelay(closest);
-  if((keys.current.has('KeyE')||cutting)&&closest){cutClock.current+=dt;state.setCutProgress(cutClock.current/2.6);if(cutClock.current>=2.6){disableRelay(closest);cutClock.current=0;}}else if(!keys.current.has('KeyE')&&!cutting){cutClock.current=0;if(state.cutProgress>0)state.setCutProgress(0);}
+  if((keys.current.has('KeyE')||cutting)&&closest){cutClock.current+=dt;state.setCutProgress(cutClock.current/2.6);if(cutClock.current>=2.6){disableRelay(closest);playRelay();cutClock.current=0;}}else if(!keys.current.has('KeyE')&&!cutting){cutClock.current=0;if(state.cutProgress>0)state.setCutProgress(0);}
   if(relays.every(r=>r.disabled)&&camera.position.z<-100&&Math.abs(camera.position.x)<13)useGameStore.getState().extract();
   const nearest=Math.min(...threatVectors.map(p=>camera.position.distanceTo(p))),alert=Math.round(clamp((34-nearest)/34*100,0,100));
   if(Math.abs(alert-state.alert)>2)state.setAlert(alert);
-  damageClock.current+=dt;if(nearest<5.2&&damageClock.current>2.8){state.damagePlayer(state.difficulty==='hard'?9:5);damageClock.current=0;}
+  damageClock.current+=dt;if(nearest<5.2&&damageClock.current>2.8){state.damagePlayer(state.difficulty==='hard'?9:5);playDamage();damageClock.current=0;}
  });
  return <><color attach="background" args={['#10191e']}/><fog attach="fog" args={['#26343b',32,132]}/><Environment/><Rain/><PlayerController/><WeaponView/>
   {RELAYS.map(r=><Relay key={r.id} {...r}/>)}
